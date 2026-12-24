@@ -79,7 +79,7 @@ def test_hostile_reviewer_is_fork_safe_and_minimal() -> None:
     assert re.search(r"^  pull_request_target:\s*$", text, re.MULTILINE)
     assert not re.search(r"^  pull_request:\s*$", text, re.MULTILINE)
     assert "branches: [main]" in text
-    assert "types: [opened, synchronize, reopened]" in text
+    assert ("types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]") in text
     assert "contents: read" in text
     assert "pull-requests: read" in text
     assert "pull-requests: write" not in text
@@ -265,7 +265,7 @@ def test_hostile_reviewer_has_explicit_degraded_fork_and_default_deny_gate() -> 
     assert "Hostile Reviewer (adversarial gate)" in text
     assert "Hostile Review Gate" in text
     assert "verdict=degraded" not in text
-    assert "if: always()" in text
+    assert "if: ${{ !github.event.pull_request.draft && always() }}" in text
     assert 'case "$RESULT" in' in text
     assert "success)" in text
     assert "failure)" in text
@@ -366,7 +366,7 @@ def test_hostile_review_gate_is_default_deny_and_fork_fail_closed() -> None:
     gate = text.split("  hostile-review-gate:", 1)[1]
 
     assert "needs: [hostile-review]" in gate
-    assert "if: always()" in gate
+    assert "if: ${{ !github.event.pull_request.draft && always() }}" in gate
     assert "REVIEWER_RESULT: ${{ needs.hostile-review.result }}" in gate
     assert 'case "$RESULT" in' in gate
     assert "success)" in gate
