@@ -95,6 +95,7 @@ DELEGATED_REQUEST_SAFE_SLICE_FILES: Final[frozenset[tuple[str, ...]]] = frozense
         ("src", "omninode_rsd", "delegation_execution.py"),
         ("src", "omninode_rsd", "delegation-overlay.yaml"),
         ("tests", "test_delegation.py"),
+        ("tests", "test_draft_runs_nothing_omn26815.py"),
         ("tests", "test_delegation_execution.py"),
     }
 )
