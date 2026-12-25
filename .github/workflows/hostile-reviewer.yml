@@ -3,7 +3,7 @@ name: Hostile Reviewer
 on:
   pull_request_target:
     branches: [main]
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   hostile-review:
-    name: Hostile Reviewer (adversarial gate)
+    if: ${{ !github.event.pull_request.draft }}
+    name: ${{ github.event.pull_request.draft && 'Hostile Reviewer (adversarial gate) (draft, not run)' || 'Hostile Reviewer (adversarial gate)' }}
     # This privileged workflow is base-controlled. Fork content is fetched only
     # as bounded API data and is never checked out, fetched, or executed.
     # This trusted, base-controlled workflow keeps fork PRs on a public runner.
@@ -293,10 +294,10 @@ jobs:
           fi
 
   hostile-review-gate:
-    name: Hostile Review Gate
+    name: ${{ github.event.pull_request.draft && 'Hostile Review Gate (draft, not run)' || 'Hostile Review Gate' }}
     runs-on: ubuntu-latest
     needs: [hostile-review]
-    if: always()
+    if: ${{ !github.event.pull_request.draft && always() }}
     env:
       REVIEWER_RESULT: ${{ needs.hostile-review.result }}
     steps:
